@@ -1,0 +1,86 @@
+:root {
+  --ink: #17324d;
+  --muted: #56697b;
+  --page: #dfe7ec;
+  --sheet: #ffffff;
+  --line: #b9c6d0;
+  --marker: #ffe45e;
+  --error: #a8231b;
+  color: var(--ink);
+  background: var(--page);
+  font: 16px/1.5 "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  padding: 1rem 1.5rem;
+  background: var(--ink);
+  color: #fff;
+}
+.brand { font-size: 1.25rem; font-weight: bold; }
+.topbar nav { display: flex; gap: 1.25rem; }
+.topbar a { color: #fff; text-decoration: none; padding-bottom: 2px; }
+.topbar a.active { border-bottom: 3px solid var(--marker); }
+
+main { max-width: 68rem; margin: 0 auto; padding: 2rem 1.5rem; }
+
+.analyse { display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 60rem) {
+  .analyse { grid-template-columns: 3fr 2fr; }
+}
+
+.sheet {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.5rem;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+}
+.row { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+
+label { display: grid; gap: 0.35rem; font-weight: bold; }
+input, textarea, select {
+  width: 100%;
+  padding: 0.6rem;
+  font: inherit;
+  font-weight: normal;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+}
+textarea { resize: vertical; }
+
+button {
+  justify-self: start;
+  padding: 0.7rem 1.25rem;
+  font: inherit;
+  font-weight: bold;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: wait; }
+:focus-visible { outline: 3px solid #2f7fc1; outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+.error { color: var(--error); font-weight: bold; }
+
+.score strong { font-size: 3.5rem; line-height: 1; }
+.skills { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; }
+.skills li { padding: 0.15rem 0.5rem; }
+.have { background: var(--marker); }
+.need { border: 1px dashed var(--muted); }
