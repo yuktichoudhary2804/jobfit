@@ -1,0 +1,14 @@
+[build]
+  # The deployable app is the Vite frontend. Building from here also stops Netlify
+  # from installing the root requirements.txt, which is for the Python backend.
+  base = "frontend"
+  # Install explicitly: preview builds don't install packages for the base directory.
+  # --include=dev is needed because Vite is a dev dependency.
+  command = "npm ci --include=dev && npm run build"
+  publish = "dist"
+
+# Serve index.html for client-side routes such as /tracker
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
