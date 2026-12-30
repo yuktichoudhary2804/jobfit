@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: jobfit-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.2
+      # Your Netlify address, e.g. https://your-site.netlify.app
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # A Postgres connection string
+      - key: DATABASE_URL
+        sync: false

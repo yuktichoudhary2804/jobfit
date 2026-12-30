@@ -1,0 +1,7 @@
+fastapi==0.169.0
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+SQLAlchemy==2.1.10
+pypdf==7.4.2
+scikit-learn==1.10.0
+psycopg[binary]==3.3.11

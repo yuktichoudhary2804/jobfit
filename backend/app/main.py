@@ -1,9 +1,11 @@
+import os
 from typing import Annotated
 
 from fastapi import FastAPI, Form, HTTPException, UploadFile
 from sqlalchemy import select,func
 
 from app.database import Base, DbSession, engine
+from app.education import compare_education
 from app.models import Analysis, AnalysisSkill
 from app.parser import ResumeParseError, extract_text
 from app.schemas import AnalysisDetail, AnalysisSummary, SkillGap, StatusUpdate
@@ -12,9 +14,25 @@ from app.skills import compare_skills, find_skills
 from app.scorer import score_resume, NoSkillsFoundError
 from typing import Annotated
 from fastapi import FastAPI, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI(title="JobFit API")
+
+# Comma-separated list of sites allowed to call this API.
+ALLOWED_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in (os.getenv("ALLOWED_ORIGINS") or "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
 
 Base.metadata.create_all(bind=engine)
-app = FastAPI(title="JobFit API")
 
 @app.get("/health")
 def health():
@@ -42,7 +60,7 @@ def match_skills(file: UploadFile, job_description: Annotated[str, Form()]):
     if not required:
         raise HTTPException(status_code=422, detail="No known skills found in the job description.")
 
-    result = compare_skills(text, required)
+    result = compare_skills(text, job_description)
     return {"filename": file.filename, "characters": len(text), "result": result}
 
 @app.post("/score")
@@ -74,6 +92,7 @@ def create_analysis(
     ]
     db.add(analysis)
     db.commit()
+    analysis.education = compare_education(resume_text, jd_text)
     return analysis
 
 @app.get("/analyses",response_model=list[AnalysisSummary])
@@ -103,10 +122,10 @@ def delete_analysis(analysis_id: int, db: DbSession):
 @app.get("/skills/gaps", response_model=list[SkillGap])
 def skill_gaps(db: DbSession, limit: int = 10):
     query = (
-        select(AnalysisSkill.skill, func.count().label("jobs"))
+        select(AnalysisSkill.name.label("skill"), func.count().label("jobs"))
         .where(AnalysisSkill.matched.is_(False))
-        .group_by(AnalysisSkill.skill)
-        .order_by(func.count().desc(), AnalysisSkill.skill)
+        .group_by(AnalysisSkill.name)
+        .order_by(func.count().desc(), AnalysisSkill.name)
         .limit(limit)
     )
     return db.execute(query).all()

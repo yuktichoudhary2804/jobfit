@@ -1,7 +1,7 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from app.skills import compare_skills, find_skills
+from app.skills import compare_skills
 
 SKILL_WEIGHT = 0.7
 TEXT_WEIGHT = 0.3
@@ -17,7 +17,7 @@ def text_similarity(resume_text: str, jd_text:str) -> bool:
     return float(cosine_similarity(vectors[0], vectors[1])[0][0])
 
 def score_resume(resume_text: str, jd_text: str) -> dict:
-    skills = compare_skills(resume_text, find_skills(jd_text))
+    skills = compare_skills(resume_text, jd_text)
     matched, missing = skills["matched"], skills["missing"]
     if not matched and not missing:
         raise NoSkillsFoundError("No known skills found in the job description.")
